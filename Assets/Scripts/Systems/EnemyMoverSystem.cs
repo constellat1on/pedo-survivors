@@ -10,9 +10,18 @@ partial struct EnemyMoverSystem : ISystem
     {
         foreach ((RefRW<LocalTransform> localTransform, RefRO<EnemyMoveSpeed> enemyMoveSpeed) in SystemAPI.Query<RefRW<LocalTransform>, RefRO<EnemyMoveSpeed>>())
         {
-            float3 moveDirection = math.normalize((float3)Player.instance.getPosition() - localTransform.ValueRW.Position);
-
-            localTransform.ValueRW.Position += math.normalize(moveDirection) * enemyMoveSpeed.ValueRO.value * SystemAPI.Time.DeltaTime;
         }
+    }
+}
+
+partial struct EnemyMoverJob : IJobEntity
+{
+    public float deltaTime;
+
+    [BurstCompile]
+    public void Execute(ref LocalTransform localTransform, in EnemyMoveSpeed enemyMoveSpeed)
+    {
+        float3 moveDirection = math.normalize((float3)Player.instance.getPosition() - localTransform.Position);
+        localTransform.Position += math.normalize(moveDirection) * enemyMoveSpeed.value * deltaTime;
     }
 }
